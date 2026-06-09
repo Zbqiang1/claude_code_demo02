@@ -107,7 +107,10 @@
           <el-input v-model="dialogForm.username" :disabled="isEdit" placeholder="请输入用户名" />
         </el-form-item>
         <el-form-item v-if="!isEdit" label="密码" prop="password">
-          <el-input v-model="dialogForm.password" type="password" placeholder="请输入密码" show-password />
+          <el-input v-model="dialogForm.password" type="password" placeholder="8-16位，含字母、数字、特殊符号" show-password />
+        </el-form-item>
+        <el-form-item v-if="!isEdit" label="确认密码" prop="confirmPassword">
+          <el-input v-model="dialogForm.confirmPassword" type="password" placeholder="请再次输入密码" show-password />
         </el-form-item>
         <el-form-item label="真实姓名" prop="realName">
           <el-input v-model="dialogForm.realName" placeholder="请输入真实姓名" />
@@ -198,6 +201,7 @@ const dialogForm = reactive({
   id: null,
   username: '',
   password: '',
+  confirmPassword: '',
   realName: '',
   email: '',
   phone: '',
@@ -212,7 +216,25 @@ const dialogRules = {
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 128, message: '密码长度需在6-128位之间', trigger: 'blur' }
+    { min: 8, max: 16, message: '密码长度需在8-16位之间', trigger: 'blur' },
+    {
+      pattern: /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/,
+      message: '密码必须包含字母、数字和特殊符号',
+      trigger: 'blur'
+    }
+  ],
+  confirmPassword: [
+    { required: true, message: '请再次输入密码', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (value !== dialogForm.password) {
+          callback(new Error('两次输入的密码不一致'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
   ],
   email: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }]
 }
@@ -222,7 +244,7 @@ const dialogTitle = computed(() => isEdit.value ? '编辑会员' : '新增会员
 function handleAdd() {
   isEdit.value = false
   Object.assign(dialogForm, {
-    id: null, username: '', password: '', realName: '',
+    id: null, username: '', password: '', confirmPassword: '', realName: '',
     email: '', phone: '', role: 'ROLE_USER', status: 1
   })
   dialogVisible.value = true

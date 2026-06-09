@@ -45,7 +45,7 @@ public class AuthController {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String role = userDetails.getAuthorities().stream()
                 .findFirst()
-                .map(auth -> "ROLE_" + auth.getAuthority())
+                .map(auth -> auth.getAuthority())
                 .orElse("ROLE_USER");
 
         // 3. 通过数据库查询获取用户ID
