@@ -1,0 +1,78 @@
+# ==========================================
+# Spring Boot 2.7.x 主配置文件
+# ==========================================
+spring:
+  profiles:
+    active: dev
+  application:
+    name: springboot-demo
+
+  # Jackson 配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+  # Redis 缓存配置
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+
+# JWT 配置
+jwt:
+  secret: SpringBootDemoSecretKey2026
+  expiration: 86400
+
+# 服务器配置
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+# SpringDoc OpenAPI 配置
+springdoc:
+  swagger-ui:
+    path: /doc.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  # 扫描包路径
+  packages-to-scan: com.example.controller
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  # 实体扫描，多个package用逗号或者分号分隔
+  type-aliases-package: com.example.entity
+  # Mapper XML 文件位置
+  mapper-locations: classpath*:/mapper/**/*.xml
+  # 全局配置
+  global-config:
+    db-config:
+      # 主键类型：AUTO - 数据库自增
+      id-type: auto
+      # 逻辑删除字段名
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      # 表名前缀
+      # table-prefix: t_
+  # 原生配置
+  configuration:
+    # 下划线转驼峰
+    map-underscore-to-camel-case: true
+    # 日志输出
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 日志配置
+logging:
+  level:
+    com.example: debug
+    org.springframework: info
