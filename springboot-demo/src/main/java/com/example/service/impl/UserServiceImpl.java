@@ -101,10 +101,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public boolean save(User user) {
         checkUsernameUnique(user.getUsername(), null);
-        // 密码加密
-        if (StringUtils.isNotBlank(user.getPassword())) {
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        // 新增时密码不能为空
+        if (StringUtils.isBlank(user.getPassword())) {
+            throw new BusinessException(400, "密码不能为空");
         }
+        // 密码加密
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         if (StringUtils.isBlank(user.getRole())) {
             user.setRole("ROLE_USER");
         }
@@ -131,6 +133,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (exist == null) {
             throw new BusinessException(404, "用户不存在，ID: " + id);
         }
+        // 不能删除自己
+        checkNotSelfDelete(exist.getUsername());
         return this.baseMapper.deleteById(id) > 0;
     }
 
@@ -139,10 +143,34 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (ids == null || ids.isEmpty()) {
             throw new BusinessException(400, "请选择要删除的用户");
         }
+        // 批量删除中也不能删除自己
+        List<User> users = this.baseMapper.selectBatchIds(ids);
+        for (User user : users) {
+            checkNotSelfDelete(user.getUsername());
+        }
         return this.baseMapper.deleteBatchIds(ids) > 0;
     }
 
     // ==================== 私有方法 ====================
+
+    /**
+     * 检查是否为当前登录用户（不允许删除自己）
+     */
+    private void checkNotSelfDelete(String username) {
+        String currentUsername = null;
+        try {
+            Object principal = org.springframework.security.core.context.SecurityContextHolder
+                    .getContext().getAuthentication().getPrincipal();
+            if (principal instanceof org.springframework.security.core.userdetails.UserDetails) {
+                currentUsername = ((org.springframework.security.core.userdetails.UserDetails) principal).getUsername();
+            }
+        } catch (Exception ignored) {
+            // 无法获取当前用户时跳过检查
+        }
+        if (currentUsername != null && currentUsername.equals(username)) {
+            throw new BusinessException(400, "不能删除自己的账号");
+        }
+    }
 
     /**
      * 检查用户名唯一性

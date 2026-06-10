@@ -4,6 +4,7 @@ import lombok.Data;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 /**
@@ -20,7 +21,9 @@ public class RegisterRequest {
     private String username;
 
     @NotBlank(message = "密码不能为空")
-    @Size(min = 6, max = 128, message = "密码长度需在6-128位之间")
+    @Size(min = 8, max = 16, message = "密码长度需在8-16位之间")
+    @Pattern(regexp = "^(?=.*[a-zA-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]).*$",
+             message = "密码必须包含字母、数字和特殊符号")
     private String password;
 
     @Size(max = 64, message = "真实姓名长度不能超过64位")

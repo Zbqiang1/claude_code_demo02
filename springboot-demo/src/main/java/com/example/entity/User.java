@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -34,9 +35,10 @@ public class User implements Serializable {
     @Size(min = 2, max = 64, message = "用户名长度需在2-64位之间")
     private String username;
 
-    /** 密码 */
-    @NotBlank(message = "密码不能为空")
-    @Size(min = 6, max = 128, message = "密码长度需在6-128位之间")
+    /** 密码（新增时必填，修改时不传） */
+    @Size(min = 8, max = 16, message = "密码长度需在8-16位之间")
+    @Pattern(regexp = "^(?=.*[a-zA-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]).*$",
+             message = "密码必须包含字母、数字和特殊符号")
     private String password;
 
     /** 真实姓名 */
